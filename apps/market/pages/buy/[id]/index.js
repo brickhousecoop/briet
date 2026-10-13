@@ -74,13 +74,13 @@ const BookBuyPage = ({ book }) => {
               <form action="/api/checkout" method="POST">
                 <input type="hidden" id="briet_item_id" name="briet_item_id" value={book._id}/>
                 <button type="submit" role="link" className={styles.card} onClick={trackCheckout}>
-                  <h2>Purchase: ${book.price_usd} &rarr;</h2>
+                  <h2>Purchase: ${book.price_usd.toFixed(2)} &rarr;</h2>
                   <p>Your institution may freely loan to patrons: you <em>own</em> the file.</p>
                 </button>
               </form>
             :
               <Link href={`/order/free/${book._id}`} className={styles.freeordercard} onClick={trackCheckout}>
-                <h2>Order: $0 &rarr;</h2>
+                <h2>Order: $0.00 &rarr;</h2>
                 <p>Your institution may freely loan to patrons: you <em>own</em> the file.</p>
               </Link>
             }
