@@ -34,7 +34,7 @@ export async function generateMetadata(
   const page = await sanity.fetch(pageBySlugQuery, {slug})
 
   return {
-    title: page?.title ? `BRIET: ${page.title}` : 'BRIET Bookmarket'
+    title: page?.title ? `Phoenix Library Service: ${page.title}` : 'Phoenix Bookmarket'
     // description: page?.overview TODO: add to Sanity
     //   ? toPlainText(page.overview)
     //   : (await parent).description,
