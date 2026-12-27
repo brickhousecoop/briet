@@ -24,6 +24,16 @@
         ".next/**"
       ]
     },
+    "bh-briet-server#build": {
+      "env": [
+        "SANITY_VIEWER_TOKEN",
+        "SANITY_TOKEN",
+        "HIDE_UNPURCHASABLE_BOOKS"
+      ],
+      "outputs": [
+        ".next/**"
+      ]
+    },
     "bh-briet-jacket#build": {
       "env": [
         "SANITY_VIEWER_TOKEN",

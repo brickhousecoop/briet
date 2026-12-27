@@ -4,7 +4,8 @@
   "description": "sanityClient for Vercel apps",
   "type": "module",
   "exports": {
-    "default": "./main.ts"
+    ".": "./main.ts",
+    "./searchBooks": "./searchBooks.ts"
   },
   "scripts": {
     "test": "node --test"

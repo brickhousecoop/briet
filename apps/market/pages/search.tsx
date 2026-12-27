@@ -3,8 +3,9 @@ import Footer from '@components/footer'
 import CatalogListing from '@components/CatalogListing'
 import type { Book } from '@components/CatalogListing'
 import styles from '@styles/Home.module.css'
-import { searchBooks } from '@lib/searchBooks'
-import { createSanityClient } from '@repo/sanity-client'
+import { bookCardProjection } from '@lib/bookCardProjection'
+import { createSanityClient, purchasableFilter } from '@repo/sanity-client'
+import { searchBooks } from '@repo/sanity-client/searchBooks'
 import type { GetServerSideProps } from 'next'
 
 const sanity = createSanityClient({ useCdn: false })
@@ -52,7 +53,7 @@ export default Search
 
 export const getServerSideProps: GetServerSideProps<SearchProps> = async ({ query }) => {
   const q = (Array.isArray(query.q) ? query.q[0] : query.q ?? '').trim()
-  const books = await searchBooks(sanity, q)
+  const books = await searchBooks<Book>(sanity, q, purchasableFilter, bookCardProjection)
 
   return { props: { q, books } }
 }

@@ -1,5 +1,5 @@
 // Shared book-card GROQ projection. The index.tsx members projection keeps an
-// inline copy with the same fields; lib/opds.ts and apps/server have their own variants.
+// inline copy with the same fields; apps/server has its own variant.
 export const bookCardProjection = `{
     _id,
     title,

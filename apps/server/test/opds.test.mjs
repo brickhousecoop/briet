@@ -1,15 +1,16 @@
 import { test, after, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { startFakeSanity } from './helpers/fakeSanity.mjs'
+import { startFakeSanity } from '../../market/test/helpers/fakeSanity.mjs'
 
 const fake = await startFakeSanity()
 after(() => fake.close())
 
-const { GET } = await import('../app/opds/route.ts')
+const { GET } = await import('../app/route.ts')
 const { catalogResponse, publicationResponse } = await import('../lib/opds.ts')
 const { createSanityClient } = await import('@repo/sanity-client')
 
-const SITE = 'https://market.briet.app'
+const SITE = 'https://market.example'
+const FEED = 'https://opds.example'
 const BUY = 'http://opds-spec.org/acquisition/buy'
 const OPEN_ACCESS = 'http://opds-spec.org/acquisition/open-access'
 
@@ -42,21 +43,20 @@ const paid = {
 const free = { _id: 'free-1', _type: 'book', title: 'Free Book', price_usd: 0, file: file('file-pdf') }
 const book = (id, fields) => ({ ...paid, _id: id, ...fields })
 
-const catalog = (search = '', client = fake.client()) => catalogResponse(`${SITE}/opds${search}`, client)
+const catalog = (search = '', client = fake.client()) => catalogResponse(`${FEED}/${search}`, client)
 const publication = (id, client = fake.client()) => publicationResponse(id, client)
 const json = async (response) => (await response).json()
 const rel = (doc, name) => doc.links.find((l) => l.rel === name)
 const ids = (feed) => (feed.publications ?? []).map((p) => rel(p, 'self').href.split('/').pop())
 
-const siteUrl = process.env.SITE_URL
+const { SITE_URL, OPDS_SITE_URL } = process.env
 const consoleError = console.error
 beforeEach(() => {
   fake.reset()
   fake.seed([...assets, structuredClone(paid), structuredClone(free)])
 })
 afterEach(() => {
-  process.env.SITE_URL = siteUrl
-  delete process.env.OPDS_SITE_URL
+  Object.assign(process.env, { SITE_URL, OPDS_SITE_URL })
   console.error = consoleError
 })
 
@@ -79,7 +79,7 @@ test('a paid book carries full metadata and a priced buy link', async () => {
       modified: '2026-01-02T03:04:05.000Z',
     },
     links: [
-      { rel: 'self', href: `${SITE}/opds/publications/paid-1`, type: 'application/opds-publication+json' },
+      { rel: 'self', href: `${FEED}/publications/paid-1`, type: 'application/opds-publication+json' },
       {
         rel: BUY,
         href: `${SITE}/buy/paid-1`,
@@ -98,7 +98,7 @@ test('a free book has an open-access link, no buy link, and no blank fields', as
   assert.deepEqual(await json(publication('free-1')), {
     metadata: { '@type': 'http://schema.org/EBook', title: 'Free Book', identifier: `${SITE}/buy/free-1` },
     links: [
-      { rel: 'self', href: `${SITE}/opds/publications/free-1`, type: 'application/opds-publication+json' },
+      { rel: 'self', href: `${FEED}/publications/free-1`, type: 'application/opds-publication+json' },
       { rel: OPEN_ACCESS, href: `${SITE}/api/download/free/free-1`, type: 'application/pdf' },
     ],
   })
@@ -190,8 +190,8 @@ test('pages cover every book once, in title order, with correct links', async ()
   assert.deepEqual(two.metadata, { title: 'Phoenix Marketplace', numberOfItems: 101, itemsPerPage: 50, currentPage: 2 })
   const href = (feed, name) => rel(feed, name)?.href
   assert.deepEqual(['self', 'first', 'previous', 'next', 'last'].map((r) => href(two, r)),
-    [`${SITE}/opds?page=2`, `${SITE}/opds`, `${SITE}/opds`, `${SITE}/opds?page=3`, `${SITE}/opds?page=3`])
-  assert.equal(href(one, 'self'), `${SITE}/opds`)
+    [`${FEED}/?page=2`, `${FEED}/`, `${FEED}/`, `${FEED}/?page=3`, `${FEED}/?page=3`])
+  assert.equal(href(one, 'self'), `${FEED}/`)
   assert.equal(href(one, 'previous'), undefined)
   assert.equal(href(three, 'next'), undefined)
   assert.equal((await catalog('?page=4')).status, 404)
@@ -203,7 +203,7 @@ test('an exactly full last page has no next link', async () => {
   const feed = await json(catalog())
   assert.equal(feed.publications.length, 50)
   assert.equal(rel(feed, 'next'), undefined)
-  assert.equal(rel(feed, 'last').href, `${SITE}/opds`)
+  assert.equal(rel(feed, 'last').href, `${FEED}/`)
 })
 
 test('malformed page numbers are refused before reaching Sanity', async () => {
@@ -245,7 +245,7 @@ test('a search with no matches links back to the catalog instead of listing noth
   assert.equal(response.status, 200)
   assert.ok(!('publications' in feed))
   assert.equal(feed.navigation.length, 1)
-  assert.equal(feed.navigation[0].href, `${SITE}/opds`)
+  assert.equal(feed.navigation[0].href, `${FEED}/`)
   assert.ok(feed.navigation[0].title)
 })
 
@@ -254,7 +254,7 @@ test('a blank query is the catalog, and search is advertised as a template', asy
     const feed = await json(catalog(q))
     assert.equal(feed.metadata.numberOfItems, 2)
     assert.deepEqual(rel(feed, 'search'),
-      { rel: 'search', href: `${SITE}/opds{?query}`, type: 'application/opds+json', templated: true })
+      { rel: 'search', href: `${FEED}/{?query}`, type: 'application/opds+json', templated: true })
   }
 })
 
@@ -296,16 +296,16 @@ test('no response ever contains a book file URL', async () => {
 })
 
 test('links ignore the request host', async () => {
-  const text = await (await catalogResponse('https://evil.example/opds?query=paid', fake.client())).text()
+  const text = await (await catalogResponse('https://evil.example/?query=paid', fake.client())).text()
   assert.ok(text.includes(SITE))
   assert.ok(!text.includes('evil.example'))
 })
 
 test('markup and odd characters in a query stay encoded in links', async () => {
   const q = '"><script>&page=2#\u{1F525}\uD800'
-  const feed = await json(catalogResponse(`${SITE}/opds?query=${encodeURIComponent(q.slice(0, -1))}%ED%A0%80`, fake.client()))
+  const feed = await json(catalogResponse(`${FEED}/?query=${encodeURIComponent(q.slice(0, -1))}%ED%A0%80`, fake.client()))
   const self = new URL(rel(feed, 'self').href)
-  assert.equal(self.origin + self.pathname, `${SITE}/opds`)
+  assert.equal(self.origin + self.pathname, `${FEED}/`)
   assert.deepEqual([...self.searchParams.keys()], ['query'])
   assert.equal(self.hash, '')
 })
@@ -348,23 +348,14 @@ test('a Sanity failure is an uncached 503 that leaks no details', async () => {
   assert.equal(logged.length, 3)
 })
 
-test('OPDS_SITE_URL moves the feed links but not the buy and download links', async () => {
-  process.env.OPDS_SITE_URL = 'https://opds.example'
-  fake.seed(Array.from({ length: 50 }, (_, i) => book(`more-${i}`, {})))
-  const feed = await json(catalog())
-  for (const link of feed.links) assert.ok(link.href.startsWith('https://opds.example/opds'), link.href)
-  assert.equal(rel(feed, 'next').href, 'https://opds.example/opds?page=2')
-
-  const paidBook = await json(publication('paid-1'))
-  assert.equal(rel(paidBook, 'self').href, 'https://opds.example/opds/publications/paid-1')
-  assert.equal(rel(paidBook, BUY).href, `${SITE}/buy/paid-1`)
-  assert.equal(rel(await json(publication('free-1')), OPEN_ACCESS).href, `${SITE}/api/download/free/free-1`)
-})
-
-test('a missing SITE_URL fails instead of publishing broken links', async () => {
+test('a missing SITE_URL or OPDS_SITE_URL fails instead of publishing broken links', async () => {
   console.error = () => {}
-  delete process.env.SITE_URL
-  const response = await GET(new Request('https://evil.example/opds'))
-  assert.equal(response.status, 500)
-  assert.deepEqual(await response.json(), { error: 'misconfigured' })
+  for (const name of ['SITE_URL', 'OPDS_SITE_URL']) {
+    const saved = process.env[name]
+    delete process.env[name]
+    const response = await GET(new Request('https://evil.example/'))
+    assert.equal(response.status, 500, name)
+    assert.deepEqual(await response.json(), { error: 'misconfigured' })
+    process.env[name] = saved
+  }
 })

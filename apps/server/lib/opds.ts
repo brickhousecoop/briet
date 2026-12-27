@@ -1,14 +1,16 @@
 import { createSanityClient, purchasableFilter } from '@repo/sanity-client'
-import type { Book } from '../components/CatalogListing'
-import { searchBooks } from './searchBooks'
+import { searchBooks } from '@repo/sanity-client/searchBooks'
 
 // OPDS 2.0 catalog feed: https://specs.opds.io/opds-2.0
 
 type Client = ReturnType<typeof createSanityClient>
 
-type OpdsBook = Book & {
+type OpdsBook = {
   _id: string
   title: string
+  description: string | null
+  authors: Array<{ name: string } | null> | null
+  publisher: { name: string } | null
   price_usd: number
   _updatedAt: string
   releaseDate: string | null
@@ -63,7 +65,7 @@ const isoDate = (value: string | null) => {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
 }
 
-function toPublication(book: OpdsBook, site: string, root: string) {
+function toPublication(book: OpdsBook, market: string, root: string) {
   const id = encodeURIComponent(book._id)
   const authors = (book.authors ?? []).flatMap(author => author?.name || [])
   const fileType = book.extension ? FILE_TYPES[book.extension] : undefined
@@ -79,7 +81,7 @@ function toPublication(book: OpdsBook, site: string, root: string) {
     metadata: {
       '@type': 'http://schema.org/EBook',
       title: book.title,
-      identifier: olid || isbn || `${site}/buy/${id}`,
+      identifier: olid || isbn || `${market}/buy/${id}`,
       altIdentifier: olid && isbn ? [isbn] : undefined,
       author: authors.length > 0 ? authors.map(name => ({ name })) : undefined,
       publisher: book.publisher?.name || undefined,
@@ -92,12 +94,12 @@ function toPublication(book: OpdsBook, site: string, root: string) {
       book.price_usd === 0
         ? {
             rel: OPEN_ACCESS,
-            href: `${site}/api/download/free/${id}`,
+            href: `${market}/api/download/free/${id}`,
             type: fileType ?? 'application/octet-stream',
           }
         : {
             rel: BUY,
-            href: `${site}/buy/${id}`,
+            href: `${market}/buy/${id}`,
             type: 'text/html',
             properties: {
               price: { currency: 'USD', value: book.price_usd },
@@ -128,15 +130,15 @@ const fail = (status: number, error: string) => respond({ error }, { status })
 
 // Links come from configuration, never the Host header: a forged host would be
 // cached by the CDN and send other libraries' buyers to an attacker's site.
-async function withSite(handler: (site: string, root: string) => Promise<Response>) {
-  const site = process.env.SITE_URL
-  if (!site) {
-    console.error('opds: SITE_URL is not set')
+async function withSite(handler: (market: string, root: string) => Promise<Response>) {
+  const market = process.env.SITE_URL
+  const feed = process.env.OPDS_SITE_URL
+  if (!market || !feed) {
+    console.error('opds: SITE_URL and OPDS_SITE_URL must both be set')
     return fail(500, 'misconfigured')
   }
   try {
-    // The feed can sit on its own subdomain; buy and download pages stay on SITE_URL.
-    return await handler(site, `${process.env.OPDS_SITE_URL || site}/opds`)
+    return await handler(market, feed)
   } catch (err) {
     console.error('opds: request failed', err)
     return fail(503, 'catalog_unavailable')
@@ -144,12 +146,12 @@ async function withSite(handler: (site: string, root: string) => Promise<Respons
 }
 
 export function catalogResponse(requestUrl: string, client: Client = sanity) {
-  return withSite(async (site, root) => {
+  return withSite(async (market, root) => {
     const params = new URL(requestUrl).searchParams
     const link = (rel: string, href: string) => ({ rel, href, type: FEED_TYPE })
     const navLinks = [
-      link('start', root),
-      { ...link('search', `${root}{?query}`), templated: true },
+      link('start', `${root}/`),
+      { ...link('search', `${root}/{?query}`), templated: true },
     ]
 
     const query = params.get('query')?.trim()
@@ -159,11 +161,11 @@ export function catalogResponse(requestUrl: string, client: Client = sanity) {
       const books = await searchBooks<OpdsBook>(client, query.replaceAll('*', ' '), listedFilter, opdsProjection)
       return respond({
         metadata: { title: `Phoenix Marketplace: search results for "${query}"`, numberOfItems: books.length },
-        links: [link('self', `${root}?query=${encodeURIComponent(query)}`), ...navLinks],
+        links: [link('self', `${root}/?query=${encodeURIComponent(query)}`), ...navLinks],
         // The schema forbids an empty publications list, and a feed needs one collection.
         ...(books.length > 0
-          ? { publications: books.map(book => toPublication(book, site, root)) }
-          : { navigation: [{ ...link('start', root), title: 'No matches. Browse the full catalog' }] }),
+          ? { publications: books.map(book => toPublication(book, market, root)) }
+          : { navigation: [{ ...link('start', `${root}/`), title: 'No matches. Browse the full catalog' }] }),
       }, { type: FEED_TYPE })
     }
 
@@ -186,7 +188,7 @@ export function catalogResponse(requestUrl: string, client: Client = sanity) {
     if (books.length === 0) return fail(404, 'not_found')
 
     const lastPage = Math.ceil(total / PAGE_SIZE)
-    const pageLink = (rel: string, n: number) => link(rel, n === 1 ? root : `${root}?page=${n}`)
+    const pageLink = (rel: string, n: number) => link(rel, n === 1 ? `${root}/` : `${root}/?page=${n}`)
     return respond({
       metadata: { title: 'Phoenix Marketplace', numberOfItems: total, itemsPerPage: PAGE_SIZE, currentPage: page },
       links: [
@@ -197,17 +199,17 @@ export function catalogResponse(requestUrl: string, client: Client = sanity) {
         ...(page < lastPage ? [pageLink('next', page + 1)] : []),
         pageLink('last', lastPage),
       ],
-      publications: books.map(book => toPublication(book, site, root)),
+      publications: books.map(book => toPublication(book, market, root)),
     }, { type: FEED_TYPE })
   })
 }
 
 export function publicationResponse(id: string, client: Client = sanity) {
-  return withSite(async (site, root) => {
+  return withSite(async (market, root) => {
     const book: OpdsBook | null = await client.fetch(
       `*[_type == "book" && _id == $id && ${listedFilter}] ${opdsProjection}[0]`,
       { id }
     )
-    return book ? respond(toPublication(book, site, root), { type: PUBLICATION_TYPE }) : fail(404, 'not_found')
+    return book ? respond(toPublication(book, market, root), { type: PUBLICATION_TYPE }) : fail(404, 'not_found')
   })
 }
