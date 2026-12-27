@@ -17,13 +17,14 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 # shellcheck disable=SC1091
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" && nvm use >/dev/null 2>&1 || true
 
-# Sanity token
-if [ -z "${SANITY_VIEWER_TOKEN:-${SANITY_TOKEN:-}}" ] && [ -f .vercel/.env.development.local ]; then
+# Sanity token. Not SANITY_VIEWER_TOKEN: it may read published documents only, and
+# the export would then leave out every draft without an error.
+if [ -z "${SANITY_AUTH_TOKEN:-${SANITY_TOKEN:-}}" ] && [ -f .vercel/.env.development.local ]; then
   set -a; . .vercel/.env.development.local; set +a
 fi
-export SANITY_AUTH_TOKEN="${SANITY_AUTH_TOKEN:-${SANITY_VIEWER_TOKEN:-${SANITY_TOKEN:-}}}"
+export SANITY_AUTH_TOKEN="${SANITY_AUTH_TOKEN:-${SANITY_TOKEN:-}}"
 if [ -z "$SANITY_AUTH_TOKEN" ]; then
-  echo "ERROR: no SANITY_VIEWER_TOKEN found (checked env and .vercel/.env.development.local)" >&2
+  echo "ERROR: set SANITY_AUTH_TOKEN to a token that can read drafts (also checked SANITY_TOKEN and .vercel/.env.development.local)" >&2
   exit 1
 fi
 

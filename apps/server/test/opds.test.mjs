@@ -224,17 +224,23 @@ test('search finds books by title prefix, author and description', async () => {
   }
 })
 
-test('search ranks title matches first and applies the listing rules', async () => {
+test('search ranks title, then author, then description, and applies the listing rules', async () => {
   fake.seed([
+    { _id: 'author-2', _type: 'author', name: 'Lighthouses Smith' },
+    book('in-author', { title: 'Zebra', description: '', authors: [ref('author-2')] }),
     book('in-title', { title: 'Lighthouses' }),
     book('hidden', { title: 'Lighthouses hidden', price_usd: null }),
   ])
-  assert.deepEqual(ids(await json(catalog('?query=lighthouses'))), ['in-title', 'paid-1'])
+  assert.deepEqual(ids(await json(catalog('?query=lighthouses'))), ['in-title', 'in-author', 'paid-1'])
 })
 
-test('search returns at most 100 books', async () => {
+test('search asks Sanity for at most 100 books', async () => {
   fake.seed(Array.from({ length: 120 }, (_, i) => book(`b${i}`)))
-  const feed = await json(catalog('?query=paid'))
+  let fetched
+  const client = fake.client()
+  const spy = { fetch: async (...args) => (fetched = await client.fetch(...args)) }
+  const feed = await json(catalog('?query=paid', spy))
+  assert.equal(fetched.length, 100)
   assert.equal(feed.publications.length, 100)
   assert.equal(feed.metadata.numberOfItems, 100)
 })
@@ -258,8 +264,8 @@ test('a blank query is the catalog, and search is advertised as a template', asy
   }
 })
 
-test('wildcards alone do not dump the catalog', async () => {
-  for (const q of ['*', '***', '* *']) {
+test('wildcards and punctuation alone do not dump the catalog', async () => {
+  for (const q of ['*', '***', '* *', '!!!', '"', '- -', '\0']) {
     assert.deepEqual(ids(await json(catalog(`?query=${encodeURIComponent(q)}`))), [], q)
   }
 })

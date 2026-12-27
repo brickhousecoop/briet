@@ -157,8 +157,7 @@ export function catalogResponse(requestUrl: string, client: Client = sanity) {
     const query = params.get('query')?.trim()
     if (query) {
       if (query.length > MAX_QUERY_LENGTH) return fail(400, 'query_too_long')
-      // `*` is a wildcard in GROQ match; on its own it would match every book.
-      const books = await searchBooks<OpdsBook>(client, query.replaceAll('*', ' '), listedFilter, opdsProjection)
+      const books = await searchBooks<OpdsBook>(client, query, listedFilter, opdsProjection)
       return respond({
         metadata: { title: `Phoenix Marketplace: search results for "${query}"`, numberOfItems: books.length },
         links: [link('self', `${root}/?query=${encodeURIComponent(query)}`), ...navLinks],

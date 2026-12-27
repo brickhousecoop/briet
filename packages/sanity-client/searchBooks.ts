@@ -1,52 +1,34 @@
 import type { createSanityClient } from './main.ts'
 
-type SearchableBook = {
-  title?: string | null
-  description?: string | null
-  authors?: Array<{ name: string } | null> | null
-}
-
 const MAX_RESULTS = 100
-
-// Search via GROQ but score and resort here. Mostly for clarity. Probably move
-//  to GROQ for production
-function scoreBook(book: SearchableBook, tokens: string[]): number {
-  const title = (book.title ?? '').toLowerCase()
-  const authors = (book.authors ?? []).map(a => a?.name ?? '').join(' ').toLowerCase()
-  const description = (book.description ?? '').toLowerCase()
-  // Score matches like: title matches > author matches > description matches
-  return tokens.reduce((s, t) => s
-    + (title.includes(t) ? 3 : 0)
-    + (authors.includes(t) ? 2 : 0)
-    + (description.includes(t) ? 1 : 0)
-  , 0)
-}
+const authorNames = 'array::join(authors[]->name, " ")'
 
 // `filter` and `projection` are spliced into the query: pass constants only,
 // never anything from a request. `q` travels as a GROQ parameter.
-export async function searchBooks<T extends SearchableBook>(
+export async function searchBooks<T>(
   client: ReturnType<typeof createSanityClient>,
   q: string,
   filter: string,
   projection: string
 ): Promise<T[]> {
-  const tokens = q.toLowerCase().split(/\s+/).filter(Boolean)
-  if (tokens.length === 0) return []
+  // Sanity ignores punctuation, so a word made only of it would match every book.
+  const words = q.toLowerCase().split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word))
+  if (words.length === 0) return []
 
-  const matched: T[] = await client.fetch(`
+  // Title matches rank above author matches, and those above description matches.
+  // Sanity ranks and cuts the list, so a broad search never downloads the catalog.
+  return client.fetch(`
     *[_type == "book" && ${filter} && (
       title match $qPrefix ||
-      array::join(authors[]->name, " ") match $q ||
+      ${authorNames} match $q ||
       description match $q
-    )] ${projection}
+    )] | order((
+      select(title match $qPrefix => 3, 0) +
+      select(${authorNames} match $q => 2, 0) +
+      select(description match $q => 1, 0)
+    ) desc, lower(title) asc, _id asc) [0...${MAX_RESULTS}] ${projection}
   `, {
-    q: tokens.join(' '),                         // only match whole words for authors and description
-    qPrefix: tokens.map(t => `${t}*`).join(' '), // wildcard prefix match for title
+    q: words.join(' '),                         // only match whole words for authors and description
+    qPrefix: words.map(w => `${w}*`).join(' '), // wildcard prefix match for title
   })
-
-  return matched
-    .map(book => ({ book, score: scoreBook(book, tokens) }))
-    .sort((a, b) => b.score - a.score || (a.book.title ?? '').localeCompare(b.book.title ?? ''))
-    .slice(0, MAX_RESULTS)
-    .map(({ book }) => book)
 }
