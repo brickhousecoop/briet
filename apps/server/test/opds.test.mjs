@@ -49,14 +49,14 @@ const json = async (response) => (await response).json()
 const rel = (doc, name) => doc.links.find((l) => l.rel === name)
 const ids = (feed) => (feed.publications ?? []).map((p) => rel(p, 'self').href.split('/').pop())
 
-const { SITE_URL, OPDS_SITE_URL } = process.env
+const { MARKET_URL, OPDS_SITE_URL } = process.env
 const consoleError = console.error
 beforeEach(() => {
   fake.reset()
   fake.seed([...assets, structuredClone(paid), structuredClone(free)])
 })
 afterEach(() => {
-  Object.assign(process.env, { SITE_URL, OPDS_SITE_URL })
+  Object.assign(process.env, { MARKET_URL, OPDS_SITE_URL })
   console.error = consoleError
 })
 
@@ -348,9 +348,9 @@ test('a Sanity failure is an uncached 503 that leaks no details', async () => {
   assert.equal(logged.length, 3)
 })
 
-test('a missing SITE_URL or OPDS_SITE_URL fails instead of publishing broken links', async () => {
+test('a missing MARKET_URL or OPDS_SITE_URL fails instead of publishing broken links', async () => {
   console.error = () => {}
-  for (const name of ['SITE_URL', 'OPDS_SITE_URL']) {
+  for (const name of ['MARKET_URL', 'OPDS_SITE_URL']) {
     const saved = process.env[name]
     delete process.env[name]
     const response = await GET(new Request('https://evil.example/'))

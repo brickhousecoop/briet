@@ -194,7 +194,10 @@ Paid books carry a `buy` link to market's `/buy/[id]`; free books an `open-acces
 
 Copy `apps/server/.env.example` to `.env.local` and fill in `SANITY_VIEWER_TOKEN`. `npm run dev:local` then runs `next dev` on port 3002. `npm test` needs no credentials.
 
-`SITE_URL` is the market site and `OPDS_SITE_URL` is this feed; both are required, without a trailing slash.
+Two addresses are required, both without a trailing slash:
+
+- `MARKET_URL`: the market site, e.g. `https://market.phoenixbooks.org`. Buy and download links go there. Setting it to the feed's own address breaks every one of those links.
+- `OPDS_SITE_URL`: this feed, e.g. `https://server.briet.app`. Paging, search and single-book links go there.
 
 ## `market`
 

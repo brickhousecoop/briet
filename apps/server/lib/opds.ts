@@ -131,10 +131,10 @@ const fail = (status: number, error: string) => respond({ error }, { status })
 // Links come from configuration, never the Host header: a forged host would be
 // cached by the CDN and send other libraries' buyers to an attacker's site.
 async function withSite(handler: (market: string, root: string) => Promise<Response>) {
-  const market = process.env.SITE_URL
+  const market = process.env.MARKET_URL
   const feed = process.env.OPDS_SITE_URL
   if (!market || !feed) {
-    console.error('opds: SITE_URL and OPDS_SITE_URL must both be set')
+    console.error('opds: MARKET_URL and OPDS_SITE_URL must both be set')
     return fail(500, 'misconfigured')
   }
   try {
