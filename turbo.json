@@ -11,6 +11,7 @@
     },
     "bh-briet-market#build": {
       "env": [
+        "SANITY_VIEWER_TOKEN",
         "SANITY_TOKEN",
         "DEMO_MODE",
         "HIDE_UNPURCHASABLE_BOOKS"
@@ -25,6 +26,7 @@
     },
     "bh-briet-jacket#build": {
       "env": [
+        "SANITY_VIEWER_TOKEN",
         "SANITY_TOKEN"
       ],
       "outputs": [

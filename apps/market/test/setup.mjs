@@ -5,7 +5,7 @@
 // (test/helpers/fakeSanity.mjs), so the dummy values never touch the network.
 process.env.NEXT_PUBLIC_SANITY_PROJECTID ||= 'test-project'
 process.env.NEXT_PUBLIC_SANITY_DATASET ||= 'test'
-process.env.SANITY_TOKEN ||= 'test-token'
+process.env.SANITY_VIEWER_TOKEN ||= 'test-token'
 process.env.SANITY_WRITE_TOKEN ||= 'test-write-token'
 process.env.STRIPE_SECRET_KEY ||= 'sk_test_fake'
 process.env.SITE_URL ||= 'https://market.briet.app'

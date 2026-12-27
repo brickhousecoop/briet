@@ -15,14 +15,15 @@ const sanityDataset   = process.env.NEXT_PUBLIC_SANITY_DATASET
                      || process.env.SANITY_STUDIO_SANITY_DATASET
                      || process.env.SANITY_DATASET;
 
-const sanityToken = process.env.SANITY_TOKEN;
+// SANITY_TOKEN is the old name, still read so deployments not yet renamed keep working.
+const sanityToken = process.env.SANITY_VIEWER_TOKEN || process.env.SANITY_TOKEN;
 
 // Both datasets are private, and Sanity answers an unauthenticated read with zero
 // documents rather than a 401 — so a missing token looks like an empty catalog.
 // Server-only: the browser bundle pulls this module in for the image helpers
 // below, and never has the token.
 if (typeof window === 'undefined' && !sanityToken) {
-  throw new Error('SANITY_TOKEN is required; without it Sanity returns no documents instead of an error.')
+  throw new Error('SANITY_VIEWER_TOKEN is required; without it Sanity returns no documents instead of an error.')
 }
 
 const sanityConfig = {
@@ -49,7 +50,7 @@ export function createSanityClient(overrides = {}) {
 export function createSanityWriteClient() {
   const token = process.env.SANITY_WRITE_TOKEN
   if (!token) {
-    throw new Error('SANITY_WRITE_TOKEN is required to mutate Sanity; SANITY_TOKEN is read-only.')
+    throw new Error('SANITY_WRITE_TOKEN is required to mutate Sanity; SANITY_VIEWER_TOKEN is read-only.')
   }
   return createSanityClient({ token, useCdn: false })
 }

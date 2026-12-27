@@ -180,7 +180,7 @@ export function catalogResponse(requestUrl: string, client: Client = sanity) {
 
     // Sanity answers a bad token or dataset with zero documents, not an error.
     if (total === 0) {
-      console.error('opds: catalog is empty; check SANITY_TOKEN and the dataset')
+      console.error('opds: catalog is empty; check SANITY_VIEWER_TOKEN and the dataset')
       return fail(503, 'catalog_unavailable')
     }
     if (books.length === 0) return fail(404, 'not_found')

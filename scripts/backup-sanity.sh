@@ -18,12 +18,12 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" && nvm use >/dev/null 2>&1 || true
 
 # Sanity token
-if [ -z "${SANITY_TOKEN:-}" ] && [ -f .vercel/.env.development.local ]; then
+if [ -z "${SANITY_VIEWER_TOKEN:-${SANITY_TOKEN:-}}" ] && [ -f .vercel/.env.development.local ]; then
   set -a; . .vercel/.env.development.local; set +a
 fi
-export SANITY_AUTH_TOKEN="${SANITY_AUTH_TOKEN:-$SANITY_TOKEN}"
+export SANITY_AUTH_TOKEN="${SANITY_AUTH_TOKEN:-${SANITY_VIEWER_TOKEN:-${SANITY_TOKEN:-}}}"
 if [ -z "$SANITY_AUTH_TOKEN" ]; then
-  echo "ERROR: no SANITY_TOKEN found (checked env and .vercel/.env.development.local)" >&2
+  echo "ERROR: no SANITY_VIEWER_TOKEN found (checked env and .vercel/.env.development.local)" >&2
   exit 1
 fi
 
