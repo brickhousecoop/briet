@@ -21,3 +21,5 @@ jobs:
         working-directory: apps/market
       - run: npm run lint
         working-directory: apps/market
+      - run: npm test
+        working-directory: apps/server

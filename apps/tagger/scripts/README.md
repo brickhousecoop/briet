@@ -60,7 +60,7 @@ node apps/tagger/scripts/create-redeem-code.mjs --books <bookId> [<bookId> …] 
 ```
 
 The token must have write access: `SANITY_WRITE_TOKEN` if set, else `SANITY_TOKEN` —
-a read-only one (jacket's `SANITY_TOKEN`) passes the book checks and fails at the
+a read-only one (jacket's `SANITY_VIEWER_TOKEN`) passes the book checks and fails at the
 write with a named 403. Sourcing an app's `.env.local` covers the project id and
 dataset: the script also accepts `SANITY_STUDIO_*` and `NEXT_PUBLIC_SANITY_*`.
 Book ids are Sanity document `_id`s.

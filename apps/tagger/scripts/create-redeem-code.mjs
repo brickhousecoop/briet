@@ -50,7 +50,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2))
 
   // Script only writes, so the write-scoped token wins when both are set
-  // (market's SANITY_TOKEN is read-only and would 403 here).
+  // (market's SANITY_VIEWER_TOKEN is read-only and would 403 here).
   const projectId = process.env.SANITY_PROJECTID
     || process.env.SANITY_STUDIO_PROJECTID
     || process.env.NEXT_PUBLIC_SANITY_PROJECTID
@@ -94,11 +94,11 @@ async function main() {
       ...(args.note ? { note: args.note } : {}),
     })
   } catch (err) {
-    // A read-only token (e.g. market's SANITY_TOKEN) clears every read above and
+    // A read-only token (e.g. market's SANITY_VIEWER_TOKEN) clears every read above and
     // dies here — turn the bare 401/403 into the fix.
     if (err?.statusCode !== 401 && err?.statusCode !== 403) throw err
     throw new Error(
-      `Sanity rejected the write with ${err.statusCode} — the token is invalid or read-only; set SANITY_WRITE_TOKEN (market's SANITY_TOKEN is read-only)`
+      `Sanity rejected the write with ${err.statusCode} — the token is invalid or read-only; set SANITY_WRITE_TOKEN (market's SANITY_VIEWER_TOKEN is read-only)`
     )
   }
 

@@ -1,7 +1,7 @@
 {
   "name": "bh-briet-server",
   "version": "1.0.0",
-  "description": "BRIET component 2 of 3",
+  "description": "OPDS 2.0 feed of the marketplace catalog",
   "homepage": "https://server.briet.app",
   "license": "UNLICENSED",
   "author": {
@@ -9,19 +9,26 @@
     "email": "jacob@nocomment.llc",
     "url": "https://nocomment.llc"
   },
-  "main": "index.js",
-  "directories": {
-    "lib": "lib"
-  },
   "engines": {
     "node": "24.x"
   },
-  "scripts": {},
+  "scripts": {
+    "build": "next build",
+    "dev": "npm run --prefix ../../ dev-server",
+    "dev:local": "next dev -p 3002",
+    "start": "next start",
+    "test": "node --import ./test/setup.mjs --import ../market/test/resolve-hook.mjs --test 'test/**/*.test.mjs'"
+  },
   "dependencies": {
     "@repo/sanity-client": "*",
-    "opds": "^2.0.0"
+    "next": "^16.3.8",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
   },
   "devDependencies": {
-    "@types/node": "^26.1.1"
+    "@types/node": "^26.1.1",
+    "@types/react": "^19.2.17",
+    "groq-js": "^1.30.3",
+    "typescript": "^5.9.3"
   }
 }

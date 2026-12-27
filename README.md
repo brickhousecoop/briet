@@ -20,8 +20,6 @@ Every app has two dev scripts. `dev:local` runs the app's own dev server (`next 
 npm install
 ```
 
-`Unsupported engine` warnings come from `server` and are safe to ignore.
-
 **3. Log into Sanity.** Required for `tagger`; also how your access to catalog content is granted.
 
 ```
@@ -32,8 +30,9 @@ npx sanity login
 
 | App | Needs env vars? |
 |---|---|
-| jacket | yes — copy `.env.example`, fill in `SANITY_TOKEN` |
+| jacket | yes — copy `.env.example`, fill in `SANITY_VIEWER_TOKEN` |
 | market | yes — see `apps/market/.env.example` |
+| server | yes — see `apps/server/.env.example` |
 | tagger | no — `.env.development` is committed and carries the non-secret project ID |
 | reader | no — fully static |
 
@@ -43,11 +42,11 @@ Market's Stripe, Clerk and `SANITY_WRITE_TOKEN` values only matter for the check
 
 `jacket` and `market` default to the `development` dataset, which is seeded from production — see `apps/tagger/scripts/seed-dev-dataset.mjs` to refresh it. Two apps use `production` on purpose: `tagger`, because it's the CMS and editors need the real catalog, and `server`, because it publishes the public OPDS feed.
 
-Both datasets are private. `SANITY_TOKEN` is required, and the client throws without it — Sanity answers an unauthenticated read with zero documents rather than an error, so a missing token would otherwise look like an empty catalog.
+Both datasets are private. `SANITY_VIEWER_TOKEN` is required, and the client throws without it — Sanity answers an unauthenticated read with zero documents rather than an error, so a missing token would otherwise look like an empty catalog.
 
 ### Read and write tokens are separate
 
-`SANITY_TOKEN` should be read-only. Market's redeem flow is the only thing that writes to Sanity, and it uses `SANITY_WRITE_TOKEN` instead, via `createSanityWriteClient()` in `@repo/sanity-client`.
+`SANITY_VIEWER_TOKEN` should be read-only. Market's redeem flow is the only thing that writes to Sanity, and it uses `SANITY_WRITE_TOKEN` instead, via `createSanityWriteClient()` in `@repo/sanity-client`.
 
 They are split because Sanity cannot scope a token any narrower: the minimum role that can create and patch documents is Editor, which can read, write and delete every document in every dataset in the project. Per-type, per-field and per-dataset restrictions all require [custom roles](https://www.sanity.io/docs/content-lake/build-a-custom-role-with-the-access-api), which are Enterprise-only. So the boundary we can actually enforce is which code paths hold the credential, and every page that just renders the catalog holds one that cannot mutate anything.
 
@@ -100,10 +99,9 @@ Runs every app's `dev:local` in parallel via turbo. Ports are pinned, so the URL
 |---|---|
 | jacket | http://localhost:3000 |
 | market | http://localhost:3001 |
+| server | http://localhost:3002 |
 | tagger | http://localhost:3333 |
 | reader | http://localhost:8080 |
-
-`server` has no dev script and is skipped (see its section below).
 
 # Deploying
 
@@ -145,7 +143,7 @@ A small Next.js site serving [briet.app](https://briet.app/), with content from 
 
 ### `jacket` Development
 
-`npm install` from the repo root, then copy `apps/jacket/.env.example` to `.env.local` and fill in `SANITY_TOKEN` (ask a developer, or `vercel env pull`). `npm run dev:local` then runs `next dev` on port 3000.
+`npm install` from the repo root, then copy `apps/jacket/.env.example` to `.env.local` and fill in `SANITY_VIEWER_TOKEN` (ask a developer, or `vercel env pull`). `npm run dev:local` then runs `next dev` on port 3000.
 
 **With Vercel:** `npm run dev` runs the app through `vercel dev` (project `bh-briet-jacket`).
 
@@ -170,7 +168,7 @@ We target the current Node LTS (24), pinned in `.tool-versions`/`.nvmrc` for `mi
 
 `mise install` (or another way to ensure you are on `node` version 24, see above)
 
-`npm install` (you can safely ignore `Unsupported engine` warnings, they are related to `server`)
+`npm install`
 
 `npx sanity@latest login`, log into your Sanity account
 
@@ -182,16 +180,24 @@ We target the current Node LTS (24), pinned in `.tool-versions`/`.nvmrc` for `mi
 
 **BRIET Catalog ⮕ Libraries (listing)**
 
-Serves an OPDS BookServer feed (specifically, an [ODL feed](https://drafts.opds.io/odl-1.0)) of the entire BRIET Catalog, for ingestion into other library catalogs.
+The catalog as an [OPDS 2.0](https://specs.opds.io/opds-2.0) JSON feed, for library software. A small Next.js app; the feed is built in `apps/server/lib/opds.ts`. Public, read-only, CORS-open.
 
-In production at **server.briet.app** (warning: raw OPDS feed).
+In production at **server.briet.app** (warning: raw feed).
+
+- `/?page=N`: the catalog, 50 books per page.
+- `/?query=...`: search, top 100 matches, same matching as market's `/search`.
+- `/publications/[id]`: one book.
+
+Paid books carry a `buy` link to market's `/buy/[id]`; free books an `open-access` link to market's `/api/download/free/[id]`. File URLs never appear in the feed: Sanity serves them to anyone, so publishing one gives the book away. An empty catalog answers 503, since it means a bad token or dataset rather than nothing for sale.
 
 ### `server` Development
 
-> [!WARNING]
-> Relies on some very deprecated npm packages, and hasn't been touched in a long time.
+Copy `apps/server/.env.example` to `.env.local` and fill in `SANITY_VIEWER_TOKEN`. `npm run dev:local` then runs `next dev` on port 3002. `npm test` needs no credentials.
 
-From Jacob, May 2026: just realized npm build/start scripts are broken here, so I'm going to skip documenting. Reach out if you need to work on `server`.
+Two addresses are required, both without a trailing slash:
+
+- `MARKET_URL`: the market site, e.g. `https://market.phoenixbooks.org`. Buy and download links go there. Setting it to the feed's own address breaks every one of those links.
+- `OPDS_SITE_URL`: this feed, e.g. `https://server.briet.app`. Paging, search and single-book links go there.
 
 ## `market`
 
