@@ -63,9 +63,7 @@ const isoDate = (value: string | null) => {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
 }
 
-const publicationUrl = (site: string, id: string) => `${site}/opds/publications/${encodeURIComponent(id)}`
-
-function toPublication(book: OpdsBook, site: string) {
+function toPublication(book: OpdsBook, site: string, root: string) {
   const id = encodeURIComponent(book._id)
   const authors = (book.authors ?? []).flatMap(author => author?.name || [])
   const fileType = book.extension ? FILE_TYPES[book.extension] : undefined
@@ -90,7 +88,7 @@ function toPublication(book: OpdsBook, site: string) {
       modified: isoDate(book._updatedAt),
     },
     links: [
-      { rel: 'self', href: publicationUrl(site, book._id), type: PUBLICATION_TYPE },
+      { rel: 'self', href: `${root}/publications/${id}`, type: PUBLICATION_TYPE },
       book.price_usd === 0
         ? {
             rel: OPEN_ACCESS,
@@ -130,14 +128,15 @@ const fail = (status: number, error: string) => respond({ error }, { status })
 
 // Links come from configuration, never the Host header: a forged host would be
 // cached by the CDN and send other libraries' buyers to an attacker's site.
-async function withSite(handler: (site: string) => Promise<Response>) {
+async function withSite(handler: (site: string, root: string) => Promise<Response>) {
   const site = process.env.SITE_URL
   if (!site) {
     console.error('opds: SITE_URL is not set')
     return fail(500, 'misconfigured')
   }
   try {
-    return await handler(site)
+    // The feed can sit on its own subdomain; buy and download pages stay on SITE_URL.
+    return await handler(site, `${process.env.OPDS_SITE_URL || site}/opds`)
   } catch (err) {
     console.error('opds: request failed', err)
     return fail(503, 'catalog_unavailable')
@@ -145,9 +144,8 @@ async function withSite(handler: (site: string) => Promise<Response>) {
 }
 
 export function catalogResponse(requestUrl: string, client: Client = sanity) {
-  return withSite(async site => {
+  return withSite(async (site, root) => {
     const params = new URL(requestUrl).searchParams
-    const root = `${site}/opds`
     const link = (rel: string, href: string) => ({ rel, href, type: FEED_TYPE })
     const navLinks = [
       link('start', root),
@@ -164,7 +162,7 @@ export function catalogResponse(requestUrl: string, client: Client = sanity) {
         links: [link('self', `${root}?query=${encodeURIComponent(query)}`), ...navLinks],
         // The schema forbids an empty publications list, and a feed needs one collection.
         ...(books.length > 0
-          ? { publications: books.map(book => toPublication(book, site)) }
+          ? { publications: books.map(book => toPublication(book, site, root)) }
           : { navigation: [{ ...link('start', root), title: 'No matches. Browse the full catalog' }] }),
       }, { type: FEED_TYPE })
     }
@@ -199,17 +197,17 @@ export function catalogResponse(requestUrl: string, client: Client = sanity) {
         ...(page < lastPage ? [pageLink('next', page + 1)] : []),
         pageLink('last', lastPage),
       ],
-      publications: books.map(book => toPublication(book, site)),
+      publications: books.map(book => toPublication(book, site, root)),
     }, { type: FEED_TYPE })
   })
 }
 
 export function publicationResponse(id: string, client: Client = sanity) {
-  return withSite(async site => {
+  return withSite(async (site, root) => {
     const book: OpdsBook | null = await client.fetch(
       `*[_type == "book" && _id == $id && ${listedFilter}] ${opdsProjection}[0]`,
       { id }
     )
-    return book ? respond(toPublication(book, site), { type: PUBLICATION_TYPE }) : fail(404, 'not_found')
+    return book ? respond(toPublication(book, site, root), { type: PUBLICATION_TYPE }) : fail(404, 'not_found')
   })
 }

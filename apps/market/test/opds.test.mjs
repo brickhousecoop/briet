@@ -56,6 +56,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   process.env.SITE_URL = siteUrl
+  delete process.env.OPDS_SITE_URL
   console.error = consoleError
 })
 
@@ -345,6 +346,19 @@ test('a Sanity failure is an uncached 503 that leaks no details', async () => {
     assert.deepEqual(await response.json(), { error: 'catalog_unavailable' })
   }
   assert.equal(logged.length, 3)
+})
+
+test('OPDS_SITE_URL moves the feed links but not the buy and download links', async () => {
+  process.env.OPDS_SITE_URL = 'https://opds.example'
+  fake.seed(Array.from({ length: 50 }, (_, i) => book(`more-${i}`, {})))
+  const feed = await json(catalog())
+  for (const link of feed.links) assert.ok(link.href.startsWith('https://opds.example/opds'), link.href)
+  assert.equal(rel(feed, 'next').href, 'https://opds.example/opds?page=2')
+
+  const paidBook = await json(publication('paid-1'))
+  assert.equal(rel(paidBook, 'self').href, 'https://opds.example/opds/publications/paid-1')
+  assert.equal(rel(paidBook, BUY).href, `${SITE}/buy/paid-1`)
+  assert.equal(rel(await json(publication('free-1')), OPEN_ACCESS).href, `${SITE}/api/download/free/free-1`)
 })
 
 test('a missing SITE_URL fails instead of publishing broken links', async () => {

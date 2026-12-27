@@ -23,7 +23,8 @@ Set values per deployment in Vercel, or in `.env.local` for local development.
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Public Clerk key for sign-in and account UI.
 - `CLERK_SECRET_KEY`: Server Clerk key; must match the publishable key's instance.
 - `STRIPE_SECRET_KEY`: Stripe key for checkout and orders; test keys for staging/demo, live for prod.
-- `SITE_URL`: This deployment's origin, without a trailing slash, for Stripe return URLs and OPDS links.
+- `SITE_URL`: This deployment's origin, without a trailing slash, for Stripe return URLs and OPDS buy and download links.
+- `OPDS_SITE_URL`: Optional origin for the OPDS feed's own links, without a trailing slash, when the feed has its own subdomain. Defaults to `SITE_URL`.
 - `DEMO_MODE`: `1` enables the demo badge and blocks indexing; leave unset in prod.
 - `HIDE_UNPURCHASABLE_BOOKS`: `1` filters the catalog to free books with files or paid books with OLIDs and EPUBs.
 - `NEXT_PUBLIC_FATHOM_SITEID`: Optional Fathom analytics site ID.
@@ -54,7 +55,7 @@ The catalog as [OPDS 2.0](https://specs.opds.io/opds-2.0) JSON, for library soft
 - `/opds?query=...`: search, top 100 matches, same matching as `/search`.
 - `/opds/publications/[id]`: one book.
 
-Paid books carry a `buy` link to `/buy/[id]`; free books an `open-access` link to `/api/download/free/[id]`. File URLs never appear in the feed: Sanity serves them to anyone, so publishing one gives the book away. Links are built from `SITE_URL`. An empty catalog answers 503, since it means a bad token or dataset rather than nothing for sale.
+Paid books carry a `buy` link to `/buy/[id]`; free books an `open-access` link to `/api/download/free/[id]`. File URLs never appear in the feed: Sanity serves them to anyone, so publishing one gives the book away. Buy and download links are built from `SITE_URL`; the feed's own links (paging, search, single book) from `OPDS_SITE_URL` when set. An empty catalog answers 503, since it means a bad token or dataset rather than nothing for sale.
 
 ### Redeem endpoint contract (`/api/redeem-lenny/[code]`)
 
