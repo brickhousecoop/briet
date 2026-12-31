@@ -20,7 +20,7 @@ const OrderPage = ({ order, redeemCode, hasDownload, forbidden }) => {
   return (
     <div className={styles.container}>
       <Head>
-        <title>{`BRIET Bookmarket: ${redeemCode ? 'Your Redemption Code' : heading}`}</title>
+        <title>{`Phoenix Bookmarket: ${redeemCode ? 'Your Redemption Code' : heading}`}</title>
       </Head>
 
       <main className={styles.main}>
