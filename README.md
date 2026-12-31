@@ -1,6 +1,6 @@
 # Getting Started
 
-[BRIET](https://briet.app/) is a web-based platform that enables the permanent sale of ebooks and other digital works to libraries and institutions, thereby protecting traditional library rights. It’s a project of The Brick House Cooperative, a collective of independent publishers founded in 2020 with a mission to defend historic library rights and press freedom. It's named after the pioneering librarian [Suzanne Briet](https://en.wikipedia.org/wiki/Suzanne_Briet). We're also the cooperative team behind the [Flaming Hydra](https://flaminghydra.com/) newsletter.
+[BRIET](https://phoenixbooks.org/) is a web-based platform that enables the permanent sale of ebooks and other digital works to libraries and institutions, thereby protecting traditional library rights. It’s a project of The Brick House Cooperative, a collective of independent publishers founded in 2020 with a mission to defend historic library rights and press freedom. It's named after the pioneering librarian [Suzanne Briet](https://en.wikipedia.org/wiki/Suzanne_Briet). We're also the cooperative team behind the [Flaming Hydra](https://flaminghydra.com/) newsletter.
 
 This monorepo contains the code which runs our platforms (see below). We seek volunteer developers to help advance this work to strengthen “LEND LIKE PRINT” ebook practices. BRIET is built in open library catalog standards.
 
@@ -109,7 +109,7 @@ Runs every app's `dev:local` in parallel via turbo. Ports are pinned, so the URL
 
 Every app is a Vercel project watching this repo, so deploys are driven by git and the CLI isn't needed.
 
-- Push to `main` — production: briet.app, market.briet.app, tagger.briet.app, reader.briet.app
+- Push to `main` — production: phoenixbooks.org, market.phoenixbooks.org, tagger.briet.app, reader.briet.app
 - Push to `demo` — demo.market.briet.app, market only, built with `DEMO_MODE`
 - Any other branch — a preview URL per project
 
@@ -123,7 +123,7 @@ Most projects run `npx turbo-ignore`, so a push only rebuilds the apps it touche
 
 # Structure
 
-BRIET is several interwoven applications. For librarians and institutions, the key point is the [Bookmarket](https://market.briet.app/), where approved customers can purchase ebooks, just like physical books. To be an approved customer, a library or institution must be a [public signatory](https://www.controlleddigitallending.org/) to the position statement on controlled digital lending (CDL).
+BRIET is several interwoven applications. For librarians and institutions, the key point is the [Bookmarket](https://market.phoenixbooks.org/), where approved customers can purchase ebooks, just like physical books. To be an approved customer, a library or institution must be a [public signatory](https://www.controlleddigitallending.org/) to the position statement on controlled digital lending (CDL).
 
 On the tech side heading into 2026, our primary goal is to integrate e-commerce software into the Bookmarket so that approved customers can complete their own transactions. Please see the "help wanted" tag to get started.
 
@@ -141,7 +141,7 @@ _(not yet built, nor begun)_
 
 **The BRIET homepage**
 
-A small Next.js site serving [briet.app](https://briet.app/), with content from the BRIET Catalog (Sanity).
+A small Next.js site serving [phoenixbooks.org](https://phoenixbooks.org/), with content from the BRIET Catalog (Sanity).
 
 ### `jacket` Development
 

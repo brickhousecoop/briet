@@ -47,7 +47,7 @@ const verifiedBuyer = {
 const post = async (briet_item_id, user = verifiedBuyer) => {
   const res = makeRes()
   await handler(
-    { method: 'POST', body: { briet_item_id }, headers: { origin: 'https://market.briet.app' } },
+    { method: 'POST', body: { briet_item_id }, headers: { origin: 'https://market.phoenixbooks.org' } },
     res,
     {
       sanity: fake.client(),
@@ -93,8 +93,8 @@ test('POST builds a Stripe session from the catalog book and redirects to it', a
   assert.ok(sessionParams.custom_text.terms_of_service_acceptance.message.length <= 1200)
 
   // redirect URLs are anchored to the configured site and book id
-  assert.equal(sessionParams.success_url, 'https://market.briet.app/order/{CHECKOUT_SESSION_ID}')
-  assert.equal(sessionParams.cancel_url, 'https://market.briet.app/buy/book-1')
+  assert.equal(sessionParams.success_url, 'https://market.phoenixbooks.org/order/{CHECKOUT_SESSION_ID}')
+  assert.equal(sessionParams.cancel_url, 'https://market.phoenixbooks.org/buy/book-1')
 
   // user is sent to the Stripe-hosted page
   assert.equal(res.statusCode, 303)

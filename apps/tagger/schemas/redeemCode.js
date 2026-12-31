@@ -2,7 +2,7 @@ import { defineType, defineField } from 'sanity'
 
 // A one-time code a library enters in Lenny's importer to pull their BRIET
 // books into their Lenny instance. Lenny calls
-// GET market.briet.app/api/redeem-lenny/<code> and receives the bundle's
+// GET market.phoenixbooks.org/api/redeem-lenny/<code> and receives the bundle's
 // books (olid + download url + title). `redeemedAt` is set atomically by that
 // endpoint on first use, making the code single-use.
 export default defineType({

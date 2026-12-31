@@ -71,7 +71,7 @@ export default function Home() {
         </a>
 
         <a
-          href="https://market.briet.app"
+          href="https://market.phoenixbooks.org"
           className={styles.card}
         >
           <h2 className={inter.className}>

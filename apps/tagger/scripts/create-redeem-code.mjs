@@ -2,7 +2,7 @@
 // Create a one-time Lenny redeem code for a bundle of books.
 //
 // The code is what a library enters in Lenny's importer; Lenny then calls
-// GET market.briet.app/api/redeem-lenny/<code> to pull these books in.
+// GET market.phoenixbooks.org/api/redeem-lenny/<code> to pull these books in.
 //
 // Usage:
 //   node apps/tagger/scripts/create-redeem-code.mjs --books <bookId> [<bookId> ...] \

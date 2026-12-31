@@ -28,7 +28,7 @@ const nextConfig = {
     return [
       {
         source: '/about',
-        destination: 'https://briet.app/about',
+        destination: 'https://phoenixbooks.org/about',
         permanent: true,
       }
     ]

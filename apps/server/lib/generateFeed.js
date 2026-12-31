@@ -17,7 +17,7 @@ function brietTaggerToOpds(taggerCatalog) {
         },
         {
           rel: "acquisition/buy",
-          href: `https://market.briet.app/buy/${book._id}`,
+          href: `https://market.phoenixbooks.org/buy/${book._id}`,
           type: "application/pdf",
           price: {
             currencyCode: 'USD',
