@@ -67,7 +67,7 @@ test('Stripe accepts the checkout payload and echoes our metadata back', async (
     {
       method: 'POST',
       body: { briet_item_id: 'book-integration' },
-      headers: { origin: 'https://market.briet.app' },
+      headers: { origin: 'https://market.phoenixbooks.org' },
     },
     res,
     {

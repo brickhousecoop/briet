@@ -73,7 +73,7 @@ var options = {
 
   // Book title and the URL used for the book title link
   bookTitle: 'Edible Schoolyard BookReader Demo',
-  bookUrl: 'https://market.briet.app/buy/3d007a9b-9b9a-4b3a-9530-97d06ba071ed',
+  bookUrl: 'https://market.phoenixbooks.org/buy/3d007a9b-9b9a-4b3a-9530-97d06ba071ed',
   // thumbnail is optional, but it is used in the info dialog
   thumbnail: './pages/page-0.jpeg',
   // Metadata is optional, but it is used in the info dialog

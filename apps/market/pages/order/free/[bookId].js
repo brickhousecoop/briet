@@ -18,7 +18,7 @@ const OrderPage = ({ book }) => {
   return (
     <div className={styles.container}>
       <Head>
-        <title>{`BRIET Bookmarket: Order Placed`}</title>
+        <title>{`Phoenix Bookmarket: Order Placed`}</title>
       </Head>
 
       <main className={styles.main}>

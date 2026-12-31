@@ -8,7 +8,7 @@ import { listOrdersForUser, type Order } from '../../lib/accountOrders'
 import { getStripeServerClient } from '../../utils/stripe-helpers'
 import styles from '@styles/Home.module.css'
 
-export const metadata = { title: 'BRIET Bookmarket: Your Orders' }
+export const metadata = { title: 'Phoenix Bookmarket: Your Orders' }
 
 const formatDate = (created: number) =>
   new Date(created * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })

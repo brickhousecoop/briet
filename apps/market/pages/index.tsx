@@ -46,12 +46,12 @@ const BrietHomepage = ({ collections, demoBook }: { collections: Collection[]; d
   return (
     <div className={styles.container}>
       <Head>
-        <title>BRIET Bookmarket</title>
+        <title>Phoenix Bookmarket</title>
       </Head>
 
       <main className={styles.main}>
         <h1 className={styles.title}>
-          <span className="logo">BRIET</span> Bookmarket
+          <span className="logo">Phoenix</span> Bookmarket
         </h1>
 
         <p className={styles.description}>

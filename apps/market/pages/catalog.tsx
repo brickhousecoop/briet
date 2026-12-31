@@ -16,7 +16,7 @@ const BrietFullCatalog = ({ books }: { books: Book[] }) => {
   return (
     <div className={styles.container}>
       <Head>
-        <title>BRIET Bookmarket: Catalog</title>
+        <title>Phoenix Bookmarket: Catalog</title>
       </Head>
 
       <main className={styles.main}>

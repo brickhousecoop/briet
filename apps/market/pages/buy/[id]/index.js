@@ -32,7 +32,7 @@ const BookBuyPage = ({ book }) => {
   return (
     <div className={styles.container}>
       <Head>
-        <title>{`BRIET Bookmarket: ${book.title}`}</title>
+        <title>{`Phoenix Bookmarket: ${book.title}`}</title>
       </Head>
 
       <main className={styles.main}>

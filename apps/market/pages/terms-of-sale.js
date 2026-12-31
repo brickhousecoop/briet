@@ -6,7 +6,7 @@ const BrietAboutPage = () => {
   return (
     <div className={styles.container}>
       <Head>
-        <title>BRIET Bookmarket: Terms of Sale</title>
+        <title>Phoenix Bookmarket: Terms of Sale</title>
       </Head>
 
       <main className={styles.main}>

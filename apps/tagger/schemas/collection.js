@@ -47,7 +47,7 @@ export default {
       const { name, slug } = collection
       return {
         title: name,
-        subtitle: `market.briet.app#${slug.current}`
+        subtitle: `market.phoenixbooks.org#${slug.current}`
       }
     },
   },

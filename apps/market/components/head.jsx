@@ -1,7 +1,7 @@
 import Head from 'next/head'
 
 // og:image must be absolute: scrapers resolve it out of context, not against the page URL.
-const SITE_ORIGIN = 'https://market.briet.app'
+const SITE_ORIGIN = 'https://market.phoenixbooks.org'
 
 const BrietHead = ({ children }) =>
   <Head>

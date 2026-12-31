@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { UserProfile } from '@clerk/nextjs'
 import styles from '@styles/Home.module.css'
 
-export const metadata = { title: 'BRIET Bookmarket: Account Settings' }
+export const metadata = { title: 'Phoenix Bookmarket: Account Settings' }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ verify?: string }> }) {
   const { verify } = await searchParams

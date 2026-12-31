@@ -72,4 +72,4 @@ the Studio, so a burned code cannot be reset from the UI — mint a spare rather
 planning to recover one.
 
 Mint into the same dataset the redeeming market deployment reads. Lenny hardcodes
-`https://market.briet.app/api/redeem-lenny`, which serves `production`.
+`https://market.phoenixbooks.org/api/redeem-lenny`, which serves `production`.
